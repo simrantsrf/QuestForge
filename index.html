@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuestForge — Gamified Productivity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #07050f;
+    --abyss: #0d0a1a;
+    --deep: #130f24;
+    --cavern: #1c1733;
+    --shadow: #261f44;
+    --mid: #3a2f6b;
+    --royal: #5b42c0;
+    --vivid: #7c5ce8;
+    --glow: #9b7ff5;
+    --mist: #c4b3ff;
+    --ghost: #e8e2ff;
+    --accent: #ff6bdb;
+    --accent2: #ffb347;
+    --gold: #ffd700;
+    --emerald: #00e5a0;
+    --sapphire: #00b4ff;
+    --danger: #ff4757;
+    --card-bg: rgba(28, 23, 51, 0.85);
+    --card-border: rgba(123, 92, 232, 0.25);
+    --text-primary: #e8e2ff;
+    --text-secondary: #a89dd6;
+    --text-muted: #6b5f94;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --blur: blur(20px);
+    --shadow-glow: 0 0 30px rgba(123,92,232,0.3);
+    --shadow-deep: 0 8px 32px rgba(0,0,0,0.6);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+
+  .cosmic-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 20% 20%, rgba(91,66,192,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255,107,219,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(19,15,36,1) 0%, var(--void) 100%);
+  }
+  .cosmic-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.6) 0%, transparent 0%),
+      radial-gradient(1px 1px at 25% 35%, rgba(255,255,255,0.4) 0%, transparent 0%),
+      radial-gradient(1.5px 1.5px at 40% 10%, rgba(196,179,255,0.8) 0%, transparent 0%),
+      radial-gradient(1px 1px at 60% 25%, rgba(255,255,255,0.5) 0%, transparent 0%),
+      radial-gradient(1px 1px at 75% 45%, rgba(255,255,255,0.3) 0%, transparent 0%),
+      radial-gradient(1.5px 1.5px at 85% 15%, rgba(196,179,255,0.7) 0%, transparent 0%),
+      radial-gradient(1px 1px at 15% 60%, rgba(255,255,255,0.4) 0%, transparent 0%),
+      radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,0.5) 0%, transparent 0%),
+      radial-gradient(1.5px 1.5px at 50% 80%, rgba(196,179,255,0.6) 0%, transparent 0%),
+      radial-gradient(1px 1px at 30% 90%, rgba(255,255,255,0.3) 0%, transparent 0%),
+      radial-gradient(1px 1px at 70% 90%, rgba(255,255,255,0.4) 0%, transparent 0%),
+      radial-gradient(1px 1px at 5% 85%, rgba(255,255,255,0.5) 0%, transparent 0%),
+      radial-gradient(1.5px 1.5px at 95% 40%, rgba(196,179,255,0.7) 0%, transparent 0%),
+      radial-gradient(1px 1px at 45% 55%, rgba(255,255,255,0.3) 0%, transparent 0%);
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.6; }
+    100% { opacity: 1; }
+  }
+
+  .app-wrapper { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+
+  .sidebar {
+    width: 260px; min-height: 100vh; flex-shrink: 0;
+    background: linear-gradient(180deg, rgba(19,15,36,0.95) 0%, rgba(13,10,26,0.98) 100%);
+    border-right: 1px solid var(--card-border);
+    backdrop-filter: var(--blur);
+    display: flex; flex-direction: column; padding: 24px 0;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+
+  .logo-wrap {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid rgba(123,92,232,0.15);
+    margin-bottom: 20px;
+  }
+  .logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 20px; font-weight: 900;
+    background: linear-gradient(135deg, var(--vivid), var(--accent));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+  .logo-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+ 
+  .player-card {
+    margin: 0 16px 20px;
+    background: linear-gradient(135deg, rgba(58,47,107,0.6), rgba(28,23,51,0.8));
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    position: relative; overflow: hidden;
+  }
+  .player-card::before {
+    content: '';
+    position: absolute; top: -20px; right: -20px;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(123,92,232,0.3), transparent);
+    border-radius: 50%;
+  }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--royal), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 8px;
+    box-shadow: 0 0 15px rgba(123,92,232,0.5);
+    animation: avatar-pulse 3s ease-in-out infinite;
+  }
+  @keyframes avatar-pulse {
+    0%,100% { box-shadow: 0 0 15px rgba(123,92,232,0.5); }
+    50% { box-shadow: 0 0 25px rgba(123,92,232,0.8), 0 0 40px rgba(255,107,219,0.3); }
+  }
+  .player-name { font-size: 14px; font-weight: 600; color: var(--ghost); }
+  .player-level { font-size: 11px; color: var(--glow); font-family: 'JetBrains Mono', monospace; }
+  .xp-bar-wrap { margin-top: 10px; }
+  .xp-label { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
+  .xp-bar {
+    height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--royal), var(--vivid), var(--accent));
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  .xp-fill::after {
+    content: '';
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: white; box-shadow: 0 0 8px var(--vivid);
+  }
+
+  
+  .nav-section { padding: 0 16px; margin-bottom: 8px; }
+  .nav-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); padding: 0 8px; margin-bottom: 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer;
+    font-size: 13px; font-weight: 500; color: var(--text-secondary);
+    transition: all 0.2s; margin-bottom: 2px; border: 1px solid transparent;
+  }
+  .nav-item:hover { background: rgba(123,92,232,0.12); color: var(--ghost); border-color: var(--card-border); }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(91,66,192,0.3), rgba(123,92,232,0.15));
+    color: var(--glow); border-color: rgba(123,92,232,0.4);
+    box-shadow: 0 0 15px rgba(123,92,232,0.15);
+  }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: var(--vivid); color: white;
+    font-size: 10px; padding: 1px 6px; border-radius: 99px; font-weight: 600;
+  }
+
+  
+  .streak-widget {
+    margin: 16px; padding: 14px;
+    background: linear-gradient(135deg, rgba(255,107,219,0.1), rgba(91,66,192,0.1));
+    border: 1px solid rgba(255,107,219,0.2); border-radius: var(--radius);
+    text-align: center;
+  }
+  .streak-fire { font-size: 28px; animation: fire-dance 1s ease-in-out infinite alternate; }
+  @keyframes fire-dance {
+    0% { transform: scale(1) rotate(-3deg); }
+    100% { transform: scale(1.1) rotate(3deg); filter: drop-shadow(0 0 8px rgba(255,180,0,0.8)); }
+  }
+  .streak-num { font-family: 'Cinzel Decorative', serif; font-size: 28px; font-weight: 700; color: var(--accent2); line-height: 1; }
+  .streak-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .streak-days { display: flex; gap: 4px; justify-content: center; margin-top: 8px; }
+  .streak-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    transition: all 0.3s;
+  }
+  .streak-dot.active {
+    background: var(--accent2);
+    box-shadow: 0 0 6px var(--accent2);
+  }
+
+  
+  .main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+  
+  .topbar {
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(123,92,232,0.1);
+    background: rgba(7,5,15,0.5);
+    backdrop-filter: var(--blur);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-left h1 { font-size: 22px; font-weight: 700; color: var(--ghost); }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); margin-top: 1px; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: var(--radius-sm);
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s; text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--royal), var(--vivid));
+    color: white;
+    box-shadow: 0 4px 15px rgba(91,66,192,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(91,66,192,0.6); }
+  .btn-ghost { background: rgba(123,92,232,0.1); color: var(--glow); border: 1px solid var(--card-border); }
+  .btn-ghost:hover { background: rgba(123,92,232,0.2); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-danger { background: rgba(255,71,87,0.1); color: var(--danger); border: 1px solid rgba(255,71,87,0.25); }
+  .btn-danger:hover { background: rgba(255,71,87,0.2); }
+
+  
+  .content { padding: 28px 32px; flex: 1; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    backdrop-filter: var(--blur);
+    transition: all 0.3s;
+    cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s;
+    background: linear-gradient(135deg, rgba(123,92,232,0.08), transparent);
+  }
+  .stat-card:hover { transform: translateY(-3px); border-color: rgba(123,92,232,0.4); box-shadow: var(--shadow-glow); }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-icon { font-size: 22px; margin-bottom: 10px; }
+  .stat-val { font-size: 26px; font-weight: 700; color: var(--ghost); font-family: 'JetBrains Mono', monospace; }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-change { font-size: 11px; color: var(--emerald); margin-top: 4px; }
+
+  
+  .progress-section { margin-bottom: 28px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--ghost); text-transform: uppercase; letter-spacing: 1.5px; }
+  .progress-bars-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .progress-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 18px 20px;
+    backdrop-filter: var(--blur);
+  }
+  .prog-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+  .prog-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+  .prog-pct { font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--ghost); }
+  .prog-bar {
+    height: 10px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; position: relative;
+  }
+  .prog-fill {
+    height: 100%; border-radius: 99px; position: relative;
+    transition: width 1s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .prog-fill.daily { background: linear-gradient(90deg, var(--royal), var(--vivid), var(--glow)); }
+  .prog-fill.weekly { background: linear-gradient(90deg, #00b4ff, var(--emerald)); }
+  .prog-fill::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+  
+  .tasks-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+  .tasks-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius); overflow: hidden;
+    backdrop-filter: var(--blur);
+  }
+  .tasks-panel-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(123,92,232,0.12);
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(13,10,26,0.5);
+  }
+  .filter-tabs { display: flex; gap: 6px; flex: 1; }
+  .filter-tab {
+    padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1px solid transparent; transition: all 0.2s;
+    color: var(--text-muted);
+  }
+  .filter-tab:hover { color: var(--glow); border-color: var(--card-border); }
+  .filter-tab.active { background: rgba(91,66,192,0.25); color: var(--glow); border-color: rgba(91,66,192,0.5); }
+
+  .task-list { padding: 12px; min-height: 300px; }
+
+  
+  .task-card {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(123,92,232,0.12);
+    background: rgba(13,10,26,0.5);
+    margin-bottom: 8px; cursor: grab; transition: all 0.25s;
+    position: relative; overflow: hidden;
+    animation: task-in 0.3s ease-out both;
+  }
+  @keyframes task-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .task-card:hover { border-color: rgba(123,92,232,0.35); background: rgba(28,23,51,0.7); transform: translateX(4px); }
+  .task-card.dragging { opacity: 0.5; transform: rotate(2deg) scale(1.02); cursor: grabbing; }
+  .task-card.completed { opacity: 0.55; }
+  .task-card.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+  .task-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    border-radius: 99px 0 0 99px;
+  }
+  .task-card.priority-high::before { background: var(--danger); }
+  .task-card.priority-medium::before { background: var(--accent2); }
+  .task-card.priority-low::before { background: var(--emerald); }
+
+  .check-btn {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+    border: 2px solid rgba(123,92,232,0.4); background: transparent;
+    cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: transparent;
+  }
+  .check-btn:hover { border-color: var(--vivid); background: rgba(123,92,232,0.15); }
+  .check-btn.done {
+    background: linear-gradient(135deg, var(--royal), var(--vivid));
+    border-color: var(--vivid); color: white;
+    box-shadow: 0 0 12px rgba(123,92,232,0.6);
+    animation: check-pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes check-pop {
+    0% { transform: scale(0.5); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-size: 13px; font-weight: 500; color: var(--ghost); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-size: 10px; padding: 2px 8px; border-radius: 99px; font-weight: 500;
+    border: 1px solid;
+  }
+  .tag-work { color: var(--sapphire); border-color: rgba(0,180,255,0.3); background: rgba(0,180,255,0.08); }
+  .tag-personal { color: var(--accent); border-color: rgba(255,107,219,0.3); background: rgba(255,107,219,0.08); }
+  .tag-health { color: var(--emerald); border-color: rgba(0,229,160,0.3); background: rgba(0,229,160,0.08); }
+  .tag-learning { color: var(--accent2); border-color: rgba(255,179,71,0.3); background: rgba(255,179,71,0.08); }
+  .task-deadline { font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 3px; }
+  .task-deadline.urgent { color: var(--danger); }
+  .task-xp { font-size: 10px; color: var(--glow); font-family: 'JetBrains Mono', monospace; }
+  .task-actions { display: flex; gap: 4px; align-items: center; }
+  .task-action-btn {
+    width: 26px; height: 26px; border-radius: 6px; border: none;
+    background: transparent; color: var(--text-muted); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; transition: all 0.2s; opacity: 0;
+  }
+  .task-card:hover .task-action-btn { opacity: 1; }
+  .task-action-btn:hover { background: rgba(255,255,255,0.1); color: var(--ghost); }
+  .task-action-btn.del:hover { background: rgba(255,71,87,0.15); color: var(--danger); }
+
+  
+  .right-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius); overflow: hidden;
+    backdrop-filter: var(--blur);
+  }
+  .panel-card-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(123,92,232,0.12);
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-card-body { padding: 14px 16px; }
+
+  .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .badge-item {
+    text-align: center; padding: 10px 6px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(123,92,232,0.15); background: rgba(13,10,26,0.4);
+    transition: all 0.3s; cursor: default; position: relative;
+  }
+  .badge-item.earned { border-color: rgba(123,92,232,0.4); background: rgba(58,47,107,0.3); }
+  .badge-item.earned:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(123,92,232,0.3); }
+  .badge-item:not(.earned) { opacity: 0.35; filter: grayscale(0.8); }
+  .badge-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+  .badge-name { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-item.earned .badge-name { color: var(--glow); }
+  .badge-new {
+    position: absolute; top: -4px; right: -4px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 6px var(--accent);
+    animation: ping 1.5s ease-in-out infinite;
+  }
+  @keyframes ping {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.7; }
+  }
+
+ 
+  .ai-card {
+    background: linear-gradient(135deg, rgba(28,23,51,0.9), rgba(13,10,26,0.95));
+    border: 1px solid rgba(255,107,219,0.2);
+  }
+  .ai-msg {
+    font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+    padding: 0; margin-bottom: 12px;
+  }
+  .ai-msg strong { color: var(--glow); }
+  .ai-suggestions { display: flex; flex-direction: column; gap: 6px; }
+  .ai-suggestion {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    background: rgba(255,107,219,0.06); border: 1px solid rgba(255,107,219,0.15);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .ai-suggestion:hover { background: rgba(255,107,219,0.12); border-color: rgba(255,107,219,0.3); }
+  .ai-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 4px; flex-shrink: 0; }
+  .ai-suggestion-text { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+  .ai-loading { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+  .ai-dots { display: flex; gap: 3px; }
+  .ai-dot-anim {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); animation: bounce-dot 1.2s ease-in-out infinite;
+  }
+  .ai-dot-anim:nth-child(2) { animation-delay: 0.2s; }
+  .ai-dot-anim:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce-dot {
+    0%,100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(7,5,15,0.85);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--deep);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    width: 100%; max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(91,66,192,0.2);
+    transform: scale(0.92) translateY(20px);
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal-head {
+    padding: 22px 24px;
+    border-bottom: 1px solid rgba(123,92,232,0.15);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--ghost); }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--card-border);
+    background: transparent; color: var(--text-muted); cursor: pointer;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,71,87,0.15); color: var(--danger); border-color: rgba(255,71,87,0.3); }
+  .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid rgba(123,92,232,0.12); display: flex; gap: 10px; justify-content: flex-end; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .form-input {
+    background: rgba(13,10,26,0.7); border: 1px solid rgba(123,92,232,0.25);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--ghost);
+    outline: none; transition: all 0.2s; width: 100%;
+  }
+  .form-input:focus { border-color: var(--vivid); box-shadow: 0 0 0 3px rgba(123,92,232,0.15); }
+  .form-input::placeholder { color: var(--text-muted); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  select.form-input { cursor: pointer; }
+  select.form-input option { background: var(--deep); }
+
+  
+  .confetti-container {
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute; width: 8px; height: 8px; border-radius: 2px;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .achievement-toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 200;
+    background: linear-gradient(135deg, rgba(28,23,51,0.98), rgba(58,47,107,0.98));
+    border: 1px solid rgba(255,215,0,0.4);
+    border-radius: var(--radius); padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(255,215,0,0.2);
+    transform: translateX(120%); transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 300px;
+  }
+  .achievement-toast.show { transform: translateX(0); }
+  .toast-icon { font-size: 32px; flex-shrink: 0; animation: spin-once 0.6s ease-out; }
+  @keyframes spin-once { from{transform:rotate(-180deg) scale(0)} to{transform:rotate(0) scale(1)} }
+  .toast-title { font-size: 11px; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .toast-msg { font-size: 13px; color: var(--ghost); margin-top: 2px; font-weight: 500; }
+  .toast-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+ 
+  .ai-label { display: flex; align-items: center; gap: 6px; }
+  .ai-badge {
+    background: linear-gradient(135deg, var(--accent), var(--royal));
+    color: white; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 99px;
+    letter-spacing: 0.5px;
+  }
+
+ 
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(123,92,232,0.3); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(123,92,232,0.6); }
+
+  
+  .empty-state {
+    text-align: center; padding: 48px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state-text { font-size: 14px; }
+
+ 
+  .ai-subtask-preview {
+    background: rgba(255,107,219,0.06); border: 1px solid rgba(255,107,219,0.2);
+    border-radius: var(--radius-sm); padding: 12px;
+  }
+  .ai-subtask-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; color: var(--text-secondary); }
+  .ai-subtask-item::before { content: '→'; color: var(--accent); }
+
+  
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .tasks-layout { grid-template-columns: 1fr; }
+    .progress-bars-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { width: 220px; }
+    .content { padding: 20px 16px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .topbar { padding: 14px 16px; }
+  }
+  @media (max-width: 580px) {
+    .sidebar { display: none; }
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+
+  .drag-over { border: 2px dashed rgba(123,92,232,0.5) !important; background: rgba(58,47,107,0.2) !important; }
+  
+  
+  .energy-wrap { margin-top: 10px; }
+  .energy-label { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
+  .energy-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; display: flex; gap: 2px; }
+  .energy-pip { flex: 1; background: rgba(255,255,255,0.1); transition: all 0.3s; }
+  .energy-pip.filled { background: linear-gradient(180deg, #ffd700, #ffb347); box-shadow: 0 0 5px #ffb347; }
+  
+ 
+  .daily-bounty-banner {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,107,219,0.15));
+    border: 1px solid rgba(255,215,0,0.3); border-radius: var(--radius);
+    padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; position: relative; overflow: hidden;
+  }
+  .daily-bounty-banner::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+    animation: rotate-bg 10s linear infinite; pointer-events: none;
+  }
+  @keyframes rotate-bg { 100% { transform: rotate(360deg); } }
+  .bounty-info h3 { font-size: 15px; color: var(--gold); margin-bottom: 4px; }
+  .bounty-info p { font-size: 12px; color: var(--ghost); }
+  .bounty-progress { display: flex; align-items: center; gap: 12px; }
+  .bounty-dots { display: flex; gap: 6px; }
+  .bounty-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,215,0,0.4); background: transparent; transition: all 0.3s; }
+  .bounty-dot.filled { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .bounty-claim-btn { background: var(--gold); color: var(--void); font-weight: 700; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 12px; display: none; }
+  .bounty-claim-btn:hover { background: #ffea00; box-shadow: 0 0 15px rgba(255,215,0,0.6); transform: scale(1.05); }
+  
+ 
+  .inventory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .inv-slot {
+    aspect-ratio: 1; border: 1px solid rgba(123,92,232,0.2); border-radius: 8px;
+    background: rgba(13,10,26,0.6); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; cursor: pointer; transition: all 0.2s;
+  }
+  .inv-slot:hover { border-color: var(--vivid); background: rgba(58,47,107,0.4); }
+  .inv-icon { font-size: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+  .inv-count { position: absolute; bottom: -4px; right: -4px; background: var(--accent); color: white; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 99px; }
+  .inv-empty { font-size: 11px; color: var(--text-muted); text-align: center; padding: 20px 0; }
+  
+ 
+  .task-card.boss { background: rgba(28,23,51,0.8); border: 2px solid rgba(255,71,87,0.5); border-left-width: 4px; }
+  .task-card.boss::before { background: var(--danger); box-shadow: 0 0 15px rgba(255,71,87,0.5); }
+  .task-card.boss .task-title { font-size: 15px; color: #ff6b6b; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .boss-hp-wrap { margin-top: 10px; width: 100%; }
+  .boss-hp-bar { height: 8px; background: rgba(255,71,87,0.15); border-radius: 99px; overflow: hidden; position: relative; }
+  .boss-hp-fill { height: 100%; background: linear-gradient(90deg, #ff4757, #ff6b6b); transition: width 0.5s ease; box-shadow: 0 0 10px rgba(255,71,87,0.5); }
+  .boss-hp-text { font-size: 10px; color: rgba(255,107,107,0.8); text-align: right; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+  
+  .subtask-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .boss-subtask { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); background: rgba(0,0,0,0.2); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); }
+  .boss-subtask.done { opacity: 0.5; text-decoration: line-through; }
+  .boss-subtask-check {
+    width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,71,87,0.5);
+    background: transparent; color: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;
+  }
+  .boss-subtask-check.done { background: var(--danger); color: white; border-color: var(--danger); }
+  .boss-subtask-check:hover:not(.done) { background: rgba(255,71,87,0.1); }
+  
+  
+  .loot-toast { border-color: rgba(0,229,160,0.5) !important; box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(0,229,160,0.2) !important; }
+  .loot-toast .toast-title { color: var(--emerald) !important; }
+
+  
+  .chart-container { display: flex; align-items: flex-end; justify-content: space-around; height: 120px; gap: 8px; padding-top: 10px; }
+  .chart-column { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; }
+  .chart-bar { width: 100%; max-width: 32px; height: 100px; background: rgba(255,255,255,0.05); border-radius: 4px; position: relative; display: flex; align-items: flex-end; cursor: pointer; }
+  .chart-fill { width: 100%; background: linear-gradient(180deg, var(--vivid), var(--royal)); border-radius: 4px; transition: height 0.8s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 0 10px rgba(123,92,232,0.3); }
+  .chart-bar:hover .chart-fill { background: linear-gradient(180deg, var(--accent), var(--vivid)); box-shadow: 0 0 15px rgba(255,107,219,0.5); }
+  .chart-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+
+</style>
+</head>
+<body>
+
+<div class="cosmic-bg"></div>
+<div class="confetti-container" id="confettiContainer"></div>
+
+
+<div class="achievement-toast" id="achievementToast">
+  <div class="toast-icon" id="toastIcon">🏆</div>
+  <div class="toast-content">
+    <div class="toast-title">Achievement Unlocked!</div>
+    <div class="toast-msg" id="toastMsg">First Quest Complete</div>
+    <div class="toast-sub" id="toastSub">+50 XP awarded</div>
+  </div>
+</div>
+
+<div class="app-wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-wrap">
+      <div class="logo">QuestForge</div>
+      <div class="logo-sub">Productivity RPG</div>
+    </div>
+
+    <div class="player-card">
+      <div class="avatar" id="playerAvatar">🧙</div>
+      <div class="player-name" id="playerName">Adventurer</div>
+      <div class="player-level" id="playerLevelLabel">Level 1 — Apprentice</div>
+      <div class="xp-bar-wrap">
+        <div class="xp-label"><span>XP Progress</span><span id="xpText">0 / 200</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      </div>
+      <div class="energy-wrap" title="Energy resets daily. 1 task = 1 Energy.">
+        <div class="energy-label"><span>⚡ Energy</span><span id="energyText">5 / 5</span></div>
+        <div class="energy-bar" id="energyBar">
+          <!-- Pips rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Navigate</div>
+      <div class="nav-item active" onclick="setView('dashboard')">
+        <span class="nav-icon">⚔️</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="setView('tasks')">
+        <span class="nav-icon">📜</span> Quests
+        <span class="nav-badge" id="taskCountBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="setView('achievements')">
+        <span class="nav-icon">🏆</span> Achievements
+      </div>
+      <div class="nav-item" onclick="setView('stats')">
+        <span class="nav-icon">📊</span> Stats
+      </div>
+    </div>
+
+    <div class="nav-section" style="margin-top:8px;">
+      <div class="nav-label">Categories</div>
+      <div class="nav-item" onclick="filterByCategory('all')"><span class="nav-icon">🌟</span> All Quests</div>
+      <div class="nav-item" onclick="filterByCategory('work')"><span class="nav-icon">💼</span> Work</div>
+      <div class="nav-item" onclick="filterByCategory('personal')"><span class="nav-icon">💜</span> Personal</div>
+      <div class="nav-item" onclick="filterByCategory('health')"><span class="nav-icon">🌿</span> Health</div>
+      <div class="nav-item" onclick="filterByCategory('learning')"><span class="nav-icon">📚</span> Learning</div>
+    </div>
+
+    <div class="streak-widget">
+      <div class="streak-fire">🔥</div>
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">day streak</div>
+      <div class="streak-days" id="streakDays"></div>
+    </div>
+  </aside>
+
+ 
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="viewTitle">Command Center</h1>
+        <p id="viewSubtitle">Your quests await, adventurer.</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" onclick="openAddModal()">＋ New Quest</button>
+      </div>
+    </div>
+
+    <div class="content" id="mainContent">
+      <!-- DAILY BOUNTY BANNER -->
+      <div class="daily-bounty-banner" id="dailyBountyBanner">
+        <div class="bounty-info">
+          <h3>🌟 Daily Bounty</h3>
+          <p>Complete 3 tasks today to earn a massive XP bonus and guaranteed loot!</p>
+        </div>
+        <div class="bounty-progress">
+          <div class="bounty-dots" id="bountyDots"></div>
+          <button class="bounty-claim-btn" id="bountyClaimBtn" onclick="claimDailyBounty()">Claim Reward!</button>
+        </div>
+      </div>
+
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-val" id="statXP">0</div>
+          <div class="stat-label">Total XP</div>
+          <div class="stat-change" id="statXPChange">↑ +0 today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-val" id="statCompleted">0</div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-change" id="statCompletedChange">↑ +0 today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-val" id="statActive">0</div>
+          <div class="stat-label">Active Quests</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏅</div>
+          <div class="stat-val" id="statBadges">0</div>
+          <div class="stat-label">Badges Earned</div>
+        </div>
+      </div>
+
+      
+      <div class="progress-section">
+        <div class="section-header">
+          <div class="section-title">📈 Progress</div>
+        </div>
+        <div class="progress-bars-row">
+          <div class="progress-card">
+            <div class="prog-head">
+              <div class="prog-title">Daily Quest Completion</div>
+              <div class="prog-pct" id="dailyPct">0%</div>
+            </div>
+            <div class="prog-bar"><div class="prog-fill daily" id="dailyBar" style="width:0%"></div></div>
+          </div>
+          <div class="progress-card">
+            <div class="prog-head">
+              <div class="prog-title">Weekly Goal Progress</div>
+              <div class="prog-pct" id="weeklyPct">0%</div>
+            </div>
+            <div class="prog-bar"><div class="prog-fill weekly" id="weeklyBar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="progress-card" style="margin-top:16px;">
+          <div class="prog-head" style="margin-bottom:8px;">
+            <div class="prog-title">Weekly Productivity (XP Earned)</div>
+          </div>
+          <div class="chart-container" id="weeklyChart"></div>
+        </div>
+      </div>
+
+      
+      <div class="tasks-layout">
+        <div class="tasks-panel">
+          <div class="tasks-panel-head">
+            <div class="filter-tabs">
+              <div class="filter-tab active" onclick="setFilter('all', this)">All</div>
+              <div class="filter-tab" onclick="setFilter('active', this)">Active</div>
+              <div class="filter-tab" onclick="setFilter('completed', this)">Done</div>
+              <div class="filter-tab" onclick="setFilter('high', this)">🔴 Urgent</div>
+            </div>
+          </div>
+          <div class="task-list" id="taskList" ondragover="onDragOver(event)" ondrop="onDrop(event)">
+            
+          </div>
+        </div>
+
+        <div class="right-panel">
+          <!-- Badges -->
+          <div class="panel-card">
+            <div class="panel-card-head">
+              🏆 Achievements
+              <span id="badgeCount" style="color:var(--glow);font-size:11px;">0/8</span>
+            </div>
+            <div class="panel-card-body">
+              <div class="badges-grid" id="badgesGrid"></div>
+            </div>
+          </div>
+
+          <!-- Inventory (NEW) -->
+          <div class="panel-card">
+            <div class="panel-card-head">
+              🎒 Loot Inventory
+            </div>
+            <div class="panel-card-body">
+              <div class="inventory-grid" id="inventoryGrid">
+              
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">⚔️ New Quest</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-group">
+        <label class="form-label">Quest Title *</label>
+        <input type="text" class="form-input" id="taskTitleInput" placeholder="What needs to be done?">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-input" id="taskCategory">
+            <option value="work">💼 Work</option>
+            <option value="personal">💜 Personal</option>
+            <option value="health">🌿 Health</option>
+            <option value="learning">📚 Learning</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-input" id="taskPriority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Deadline</label>
+          <input type="date" class="form-input" id="taskDeadline">
+        </div>
+        <div class="form-group">
+          <label class="form-label">XP Reward</label>
+          <select class="form-input" id="taskXP">
+            <option value="10">10 XP — Quick</option>
+            <option value="25" selected>25 XP — Normal</option>
+            <option value="50">50 XP — Hard</option>
+            <option value="100">100 XP — Epic</option>
+            <option value="250">250 XP — Boss</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="flex-direction: row; align-items: center; gap: 10px; margin-top:6px;">
+        <input type="checkbox" id="isBossTask" onchange="toggleBossMode()" style="cursor: pointer; width:16px; height:16px;">
+        <label class="form-label" for="isBossTask" style="margin:0; cursor:pointer;" title="Boss battles are huge tasks broken into sub-phases with a combined health bar.">👿 Make this a Boss Battle</label>
+      </div>
+      <div class="form-group" id="bossSubtasksContainer" style="display:none; margin-top:10px;">
+        <label class="form-label">Boss Phases (One per line)</label>
+        <textarea class="form-input" id="bossSubtasksInput" rows="3" placeholder="Enter phases line by line."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">⚔️ Add Quest</button>
+    </div>
+  </div>
+</div>
+
+<script>
+//state
+let state = JSON.parse(localStorage.getItem('qf_state') || 'null') || {
+  tasks: [],
+  xp: 0,
+  level: 1,
+  streak: 3,
+  todayXP: 0,
+  todayCompleted: 0,
+  weekCompleted: 0,
+  totalCompleted: 0,
+  earnedBadges: [],
+  lastActive: new Date().toDateString(),
+  energy: 5,
+  maxEnergy: 5,
+  inventory: [],
+  dailyBounty: { count: 3, claimed: false, date: new Date().toDateString() },
+  history: []
+};
+
+let currentFilter = 'all';
+let currentCategoryFilter = 'all';
+let dragSrcId = null;
+
+
+const LEVEL_XP = [0, 200, 500, 900, 1400, 2000, 2700, 3500, 4500, 6000];
+const LEVEL_TITLES = ['Apprentice','Squire','Knight','Paladin','Warrior','Champion','Hero','Legend','Mythic','Ascended'];
+
+const BADGES = [
+  { id: 'first_quest', icon: '🌟', name: 'First Quest', desc: 'Complete your first task', check: s => s.totalCompleted >= 1 },
+  { id: 'streak3', icon: '🔥', name: '3-Day Streak', desc: '3 days in a row', check: s => s.streak >= 3 },
+  { id: 'speed_demon', icon: '⚡', name: 'Speed Demon', desc: 'Complete 3 tasks in one day', check: s => s.todayCompleted >= 3 },
+  { id: 'epic_quest', icon: '🏰', name: 'Epic Quest', desc: 'Complete an Epic XP task', check: s => s.tasks.some(t => t.completed && t.xp >= 100) },
+  { id: 'scholar', icon: '📚', name: 'Scholar', desc: 'Complete 3 Learning tasks', check: s => s.tasks.filter(t => t.completed && t.category === 'learning').length >= 3 },
+  { id: 'warrior', icon: '⚔️', name: 'Warrior', desc: 'Reach Level 3', check: s => s.level >= 3 },
+  { id: 'streak7', icon: '💫', name: 'Eternal Flame', desc: '7-day streak', check: s => s.streak >= 7 },
+  { id: 'centurion', icon: '💯', name: 'Centurion', desc: 'Earn 1000 XP total', check: s => s.xp >= 1000 },
+];
+
+//init
+function init() {
+  checkDailyRest();
+  renderStreakDots();
+  renderBadges();
+  renderTasks();
+  updateStats();
+  renderInventory();
+  setTimeout(() => animateBars(), 200);
+}
+
+function checkDailyRest() {
+  const today = new Date().toDateString();
+  
+  if (!state.history) state.history = [];
+  
+  if (!state.lastActive || state.lastActive !== today) {
+    if (state.lastActive) {
+       
+       state.history.push({ date: state.lastActive, xp: state.todayXP || 0, completed: state.todayCompleted || 0 });
+       if (state.history.length > 6) state.history.shift(); 
+    }
+
+    state.energy = state.maxEnergy || 5;
+    state.todayXP = 0;
+    state.todayCompleted = 0;
+    state.lastActive = today;
+  }
+  
+  if (!state.energy) state.energy = 5;
+  if (!state.maxEnergy) state.maxEnergy = 5;
+  if (!state.inventory) state.inventory = [];
+  
+  if (!state.dailyBounty || state.dailyBounty.date !== today) {
+    state.dailyBounty = { count: 3, claimed: false, date: today };
+  }
+  saveState();
+}
+
+function saveState() {
+  localStorage.setItem('qf_state', JSON.stringify(state));
+}
+
+//stats and display
+function getLevelFromXP(xp) {
+  let lvl = 1;
+  for (let i = 0; i < LEVEL_XP.length; i++) { if (xp >= LEVEL_XP[i]) lvl = i + 1; }
+  return Math.min(lvl, LEVEL_XP.length);
+}
+
+function getXPForLevel(lvl) { return LEVEL_XP[Math.min(lvl - 1, LEVEL_XP.length - 1)]; }
+function getXPForNextLevel(lvl) { return LEVEL_XP[Math.min(lvl, LEVEL_XP.length - 1)]; }
+
+function updateStats() {
+  const activeTasks = state.tasks.filter(t => !t.completed).length;
+  const completedTasks = state.tasks.filter(t => t.completed).length;
+
+  document.getElementById('statXP').textContent = state.xp;
+  document.getElementById('statCompleted').textContent = completedTasks;
+  document.getElementById('statActive').textContent = activeTasks;
+  document.getElementById('taskCountBadge').textContent = activeTasks;
+
+  const earned = BADGES.filter(b => state.earnedBadges.includes(b.id)).length;
+  document.getElementById('statBadges').textContent = earned;
+  document.getElementById('badgeCount').textContent = `${earned}/${BADGES.length}`;
+
+  document.getElementById('statXPChange').textContent = `↑ +${state.todayXP} today`;
+  document.getElementById('statCompletedChange').textContent = `↑ +${state.todayCompleted} today`;
+  document.getElementById('streakNum').textContent = state.streak;
+
+  // Level
+  state.level = getLevelFromXP(state.xp);
+  const lvlXP = getXPForLevel(state.level);
+  const nextXP = getXPForNextLevel(state.level + 1);
+  const pct = nextXP > lvlXP ? Math.min(((state.xp - lvlXP) / (nextXP - lvlXP)) * 100, 100) : 100;
+
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpText').textContent = `${state.xp} / ${nextXP}`;
+  document.getElementById('playerLevelLabel').textContent = `Level ${state.level} — ${LEVEL_TITLES[state.level - 1] || 'Max'}`;
+
+  // Render Energy
+  const energyBar = document.getElementById('energyBar');
+  if(energyBar) {
+    energyBar.innerHTML = '';
+    for(let i=0; i<state.maxEnergy; i++) {
+      const pip = document.createElement('div');
+      pip.className = 'energy-pip' + (i < state.energy ? ' filled' : '');
+      energyBar.appendChild(pip);
+    }
+    document.getElementById('energyText').textContent = `${state.energy} / ${state.maxEnergy}`;
+  }
+
+  
+  const dotsContainer = document.getElementById('bountyDots');
+  if(dotsContainer && state.dailyBounty) {
+    dotsContainer.innerHTML = '';
+    const prog = Math.min(state.todayCompleted, state.dailyBounty.count);
+    for(let i=0; i<state.dailyBounty.count; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'bounty-dot' + (i < prog ? ' filled' : '');
+      dotsContainer.appendChild(dot);
+    }
+    
+    const claimBtn = document.getElementById('bountyClaimBtn');
+    if (prog >= state.dailyBounty.count && !state.dailyBounty.claimed) {
+      claimBtn.style.display = 'block';
+    } else {
+      claimBtn.style.display = 'none';
+    }
+    const banner = document.getElementById('dailyBountyBanner');
+    if (state.dailyBounty.claimed) {
+       banner.style.opacity = '0.4';
+       banner.style.filter = 'grayscale(0.8)';
+    } else {
+       banner.style.opacity = '1';
+       banner.style.filter = 'none';
+    }
+  }
+
+  renderChart();
+  animateBars();
+  checkBadges();
+}
+
+function renderChart() {
+  const chartEl = document.getElementById('weeklyChart');
+  if (!chartEl) return;
+  
+  const h = state.history || [];
+  const currentDay = { date: 'Today', xp: state.todayXP, completed: state.todayCompleted };
+  const chartData = [...h, currentDay].slice(-7); 
+  
+
+  const maxXP = Math.max(25, ...chartData.map(d => d.xp || 0));
+  
+  chartEl.innerHTML = '';
+  chartData.forEach(d => {
+     const p = ((d.xp || 0) / maxXP) * 100;
+     const dayLabel = d.date === 'Today' ? 'Tdy' : new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' });
+     chartEl.innerHTML += `
+       <div class="chart-column">
+         <div class="chart-bar" title="${d.xp || 0} XP"><div class="chart-fill" style="height:${p}%"></div></div>
+         <div class="chart-label">${dayLabel}</div>
+       </div>
+     `;
+  });
+}
+
+function animateBars() {
+  const total = state.tasks.length;
+  const completed = state.tasks.filter(t => t.completed).length;
+  const todayGoal = 5;
+  const weekGoal = 20;
+
+  const dailyPct = total === 0 ? 0 : Math.min(Math.round((state.todayCompleted / todayGoal) * 100), 100);
+  const weeklyPct = Math.min(Math.round((state.weekCompleted / weekGoal) * 100), 100);
+
+  document.getElementById('dailyPct').textContent = dailyPct + '%';
+  document.getElementById('weeklyPct').textContent = weeklyPct + '%';
+  document.getElementById('dailyBar').style.width = dailyPct + '%';
+  document.getElementById('weeklyBar').style.width = weeklyPct + '%';
+}
+
+//loot and inventory
+const ITEMS = [
+  { id: 'potion_hp', icon: '💖', name: 'Energy Potion', desc: 'Restores 1 Energy', usage: () => { if(state.energy < state.maxEnergy) { state.energy++; return true; } return false; } },
+  { id: 'tome_xp', icon: '📘', name: 'XP Tome', desc: 'Instant 25 XP', usage: () => { state.xp += 25; return true; } }
+];
+
+function dropLoot(chance = 0.2) {
+  if (Math.random() > chance) return;
+  const itemDef = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+  const existing = state.inventory.find(i => i.id === itemDef.id);
+  if (existing) { existing.count++; }
+  else { state.inventory.push({ id: itemDef.id, count: 1 }); }
+  
+  const toast = document.getElementById('achievementToast');
+  toast.classList.add('loot-toast'); // Special style class
+  showToast(itemDef.icon, 'Loot Found!', `1x ${itemDef.name}`);
+  setTimeout(() => toast.classList.remove('loot-toast'), 4000);
+  
+  saveState();
+  renderInventory();
+}
+
+function renderInventory() {
+  const grid = document.getElementById('inventoryGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  if (!state.inventory || state.inventory.length === 0) {
+    grid.innerHTML = `<div class="inv-empty" style="grid-column: 1 / -1;">Inventory is empty</div>`;
+    return;
+  }
+  
+  state.inventory.forEach(invItem => {
+    const itemDef = ITEMS.find(i => i.id === invItem.id);
+    if (!itemDef) return;
+    const slot = document.createElement('div');
+    slot.className = 'inv-slot';
+    slot.title = `${itemDef.name} — ${itemDef.desc}\nClick to use.`;
+    slot.innerHTML = `<span class="inv-icon">${itemDef.icon}</span><span class="inv-count">${invItem.count}</span>`;
+    slot.onclick = () => useItem(invItem.id);
+    grid.appendChild(slot);
+  });
+}
+
+function useItem(id) {
+  const idx = state.inventory.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  const itemDef = ITEMS.find(i => i.id === id);
+  
+  const used = itemDef.usage();
+  if (used) {
+    state.inventory[idx].count--;
+    if (state.inventory[idx].count <= 0) state.inventory.splice(idx, 1);
+    spawnConfetti(20);
+    saveState();
+    renderInventory();
+    updateStats();
+  } else {
+    alert("You cannot use this item right now.");
+  }
+}
+
+function claimDailyBounty() {
+  if (state.dailyBounty.claimed) return;
+  state.dailyBounty.claimed = true;
+  state.xp += 100;
+  dropLoot(1.0); 
+  showToast('🌟', 'Bounty Claimed!', '+100 XP Bonus and Epic Loot');
+  saveState();
+  updateStats();
+}
+
+//streak
+function renderStreakDots() {
+  const container = document.getElementById('streakDays');
+  container.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot' + (i < Math.min(state.streak, 7) ? ' active' : '');
+    container.appendChild(dot);
+  }
+}
+//badges
+function checkBadges() {
+  BADGES.forEach(badge => {
+    if (!state.earnedBadges.includes(badge.id) && badge.check(state)) {
+      state.earnedBadges.push(badge.id);
+      showToast(badge.icon, badge.name, badge.desc);
+      setTimeout(() => spawnConfetti(), 200);
+      saveState();
+    }
+  });
+  renderBadges();
+}
+
+function renderBadges() {
+  const grid = document.getElementById('badgesGrid');
+  grid.innerHTML = '';
+  BADGES.forEach(badge => {
+    const earned = state.earnedBadges.includes(badge.id);
+    const div = document.createElement('div');
+    div.className = 'badge-item' + (earned ? ' earned' : '');
+    div.title = badge.desc;
+    div.innerHTML = `
+      <span class="badge-icon">${badge.icon}</span>
+      <span class="badge-name">${badge.name}</span>
+      ${earned ? '<div class="badge-new"></div>' : ''}
+    `;
+   
+    if (earned) setTimeout(() => { const n = div.querySelector('.badge-new'); if (n) n.style.display='none'; }, 5000);
+    grid.appendChild(div);
+  });
+  const earned2 = state.earnedBadges.length;
+  document.getElementById('statBadges').textContent = earned2;
+  document.getElementById('badgeCount').textContent = `${earned2}/${BADGES.length}`;
+}
+
+//tasks
+function getFilteredTasks() {
+  return state.tasks.filter(t => {
+    if (currentFilter === 'active' && t.completed) return false;
+    if (currentFilter === 'completed' && !t.completed) return false;
+    if (currentFilter === 'high' && t.priority !== 'high') return false;
+    if (currentCategoryFilter !== 'all' && t.category !== currentCategoryFilter) return false;
+    return true;
+  });
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  const tasks = getFilteredTasks();
+
+  if (tasks.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">🗡️</div>
+      <div class="empty-state-text">No quests found. Add one to begin!</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = '';
+  tasks.forEach((t, i) => {
+    const card = document.createElement('div');
+    const bossClass = t.isBoss ? ' boss' : '';
+    card.className = `task-card priority-${t.priority}${t.completed ? ' completed' : ''}${bossClass}`;
+    card.dataset.id = t.id;
+    card.draggable = true;
+    card.style.animationDelay = (i * 0.04) + 's';
+
+    const isUrgent = t.deadline && !t.completed && daysUntil(t.deadline) <= 1;
+    const deadlineText = t.deadline ? formatDeadline(t.deadline) : '';
+
+    let bossHTML = '';
+    let mainCheck = `<button class="check-btn${t.completed ? ' done' : ''}" onclick="toggleTask('${t.id}')">${t.completed ? '✓' : ''}</button>`;
+
+    if (t.isBoss && t.bossSubtasks) {
+      const completedSubs = t.bossSubtasks.filter(s => s.done).length;
+      const totalSubs = t.bossSubtasks.length || 1;
+      const hpPct = Math.max(0, 100 - Math.round((completedSubs / totalSubs) * 100));
+      
+      let sublistHTML = t.bossSubtasks.map((s, sIdx) => `
+        <div class="boss-subtask${s.done ? ' done' : ''}">
+          <button class="boss-subtask-check${s.done ? ' done' : ''}" onclick="toggleBossSubtask('${t.id}', ${sIdx}); event.stopPropagation();">✓</button>
+          <span>${escHtml(s.text)}</span>
+        </div>
+      `).join('');
+
+      bossHTML = `
+        <div class="boss-hp-wrap">
+          <div class="boss-hp-bar"><div class="boss-hp-fill" style="width:${hpPct}%"></div></div>
+          <div class="boss-hp-text">BOSS HP: ${hpPct}%</div>
+          <div class="subtask-list">${sublistHTML}</div>
+        </div>
+      `;
+      mainCheck = `<div class="check-btn" style="opacity:0.3;cursor:not-allowed;" title="Defeat subtasks to complete">👿</div>`;
+      if (t.completed) mainCheck = `<button class="check-btn done">✓</button>`;
+    }
+
+    card.innerHTML = `
+      ${mainCheck}
+      <div class="task-body">
+        <div class="task-title">${escHtml(t.title)}</div>
+        <div class="task-meta">
+          <span class="tag tag-${t.category}">${catLabel(t.category)}</span>
+          <span class="task-xp">+${t.xp}XP</span>
+          ${deadlineText ? `<span class="task-deadline${isUrgent ? ' urgent' : ''}">${isUrgent ? '⚠️ ' : '📅 '}${deadlineText}</span>` : ''}
+        </div>
+        ${bossHTML}
+      </div>
+      <div class="task-actions">
+        <button class="task-action-btn" onclick="openEditModal('${t.id}')" title="Edit">✏️</button>
+        <button class="task-action-btn del" onclick="deleteTask('${t.id}')" title="Delete">🗑️</button>
+      </div>
+    `;
+
+    card.addEventListener('dragstart', () => { dragSrcId = t.id; card.classList.add('dragging'); });
+    card.addEventListener('dragend', () => card.classList.remove('dragging'));
+    list.appendChild(card);
+  });
+}
+
+function toggleTask(id, bypassEnergy = false) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+
+  if (!task.completed) {
+    if (task.isBoss && !bypassEnergy) return; 
+    if (state.energy <= 0 && !bypassEnergy) {
+      alert("Not enough Energy! Rest until tomorrow or use a Potion.");
+      return;
+    }
+    if (!bypassEnergy) state.energy--;
+    dropLoot(0.20); 
+  } else {
+    
+  }
+
+  task.completed = !task.completed;
+  if (task.completed) {
+    state.xp += task.xp;
+    state.todayXP += task.xp;
+    state.todayCompleted++;
+    state.weekCompleted++;
+    state.totalCompleted++;
+    spawnConfetti(15);
+  } else {
+    state.xp = Math.max(0, state.xp - task.xp);
+    state.todayXP = Math.max(0, state.todayXP - task.xp);
+    state.todayCompleted = Math.max(0, state.todayCompleted - 1);
+    state.weekCompleted = Math.max(0, state.weekCompleted - 1);
+    state.totalCompleted = Math.max(0, state.totalCompleted - 1);
+  }
+
+  saveState();
+  renderTasks();
+  updateStats();
+  renderStreakDots();
+}
+
+function toggleBossSubtask(taskId, subIdx) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task || !task.isBoss || !task.bossSubtasks[subIdx]) return;
+  if (task.bossSubtasks[subIdx].done) return; 
+  
+  if (state.energy <= 0) {
+    alert("Not enough Energy! You need rest or a Potion.");
+    return;
+  }
+  
+  state.energy--;
+  task.bossSubtasks[subIdx].done = true;
+  dropLoot(0.35);
+  
+  const allSpecsDone = task.bossSubtasks.every(s => s.done);
+  if (allSpecsDone && !task.completed) {
+    toggleTask(taskId, true); 
+  } else {
+    saveState();
+    renderTasks();
+    updateStats();
+  }
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  saveState();
+  renderTasks();
+  updateStats();
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderTasks();
+}
+
+function filterByCategory(cat) {
+  currentCategoryFilter = cat;
+  renderTasks();
+}
+
+// Drag & Drop
+function onDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const target = e.target.closest('.task-card');
+  if (!target || target.dataset.id === dragSrcId) return;
+  const srcIdx = state.tasks.findIndex(t => t.id === dragSrcId);
+  const tgtIdx = state.tasks.findIndex(t => t.id === target.dataset.id);
+  if (srcIdx < 0 || tgtIdx < 0) return;
+  const [moved] = state.tasks.splice(srcIdx, 1);
+  state.tasks.splice(tgtIdx, 0, moved);
+  saveState();
+  renderTasks();
+}
+
+//modal
+let aiSubtaskTimer = null;
+
+function toggleBossMode() {
+  const isBoss = document.getElementById('isBossTask').checked;
+  document.getElementById('bossSubtasksContainer').style.display = isBoss ? 'block' : 'none';
+}
+
+function openAddModal() {
+  document.getElementById('editId').value = '';
+  document.getElementById('modalTitle').textContent = '⚔️ New Quest';
+  document.getElementById('taskTitleInput').value = '';
+  document.getElementById('taskCategory').value = 'work';
+  document.getElementById('taskPriority').value = 'medium';
+  document.getElementById('taskDeadline').value = '';
+  document.getElementById('taskXP').value = '25';
+  document.getElementById('isBossTask').checked = false;
+  document.getElementById('bossSubtasksInput').value = '';
+  toggleBossMode();
+  document.querySelector('.modal-footer .btn-primary').textContent = '⚔️ Add Quest';
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('taskTitleInput').focus(), 300);
+}
+
+function openEditModal(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  document.getElementById('editId').value = id;
+  document.getElementById('modalTitle').textContent = '✏️ Edit Quest';
+  document.getElementById('taskTitleInput').value = task.title;
+  document.getElementById('taskCategory').value = task.category;
+  document.getElementById('taskPriority').value = task.priority;
+  document.getElementById('taskDeadline').value = task.deadline || '';
+  document.getElementById('taskXP').value = task.xp;
+  
+  document.getElementById('isBossTask').checked = !!task.isBoss;
+  toggleBossMode();
+  document.getElementById('bossSubtasksInput').value = task.bossSubtasks ? task.bossSubtasks.map(s => s.text).join('\n') : '';
+
+  document.querySelector('.modal-footer .btn-primary').textContent = '💾 Save Changes';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function saveTask() {
+  const title = document.getElementById('taskTitleInput').value.trim();
+  if (!title) { document.getElementById('taskTitleInput').focus(); return; }
+
+  const editId = document.getElementById('editId').value;
+  const isBoss = document.getElementById('isBossTask').checked;
+  const subsRaw = document.getElementById('bossSubtasksInput').value.split('\n').map(s=>s.trim()).filter(s=>s);
+  let bossSubtasks = null;
+  if (isBoss && subsRaw.length > 0) bossSubtasks = subsRaw.map(s => ({ text: s, done: false }));
+  if (isBoss && subsRaw.length === 0) bossSubtasks = [{ text: "Defeat the boss", done: false }];
+
+  const taskData = {
+    title,
+    category: document.getElementById('taskCategory').value,
+    priority: document.getElementById('taskPriority').value,
+    deadline: document.getElementById('taskDeadline').value,
+    xp: parseInt(document.getElementById('taskXP').value),
+    completed: false,
+    isBoss,
+    bossSubtasks,
+    createdAt: new Date().toISOString()
+  };
+
+  if (editId) {
+    const idx = state.tasks.findIndex(t => t.id === editId);
+    if (idx >= 0) {
+      
+      if (isBoss && state.tasks[idx].bossSubtasks) {
+         taskData.bossSubtasks.forEach((bSt, stIdx) => {
+           const existing = state.tasks[idx].bossSubtasks.find(oldS => oldS.text === bSt.text);
+           if (existing) bSt.done = existing.done;
+         });
+      }
+      state.tasks[idx] = { ...state.tasks[idx], ...taskData, completed: state.tasks[idx].completed };
+    }
+  } else {
+    taskData.id = 'task_' + Date.now();
+    state.tasks.unshift(taskData);
+  }
+
+  saveState();
+  closeModal();
+  renderTasks();
+  updateStats();
+}
+
+//confetti
+function spawnConfetti(count = 40) {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#7c5ce8','#ff6bdb','#ffd700','#00e5a0','#00b4ff','#ff6b6b','#fff'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.cssText = `
+        left:${Math.random()*100}%;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        width:${6+Math.random()*8}px; height:${6+Math.random()*8}px;
+        border-radius:${Math.random()>0.5?'50%':'2px'};
+        animation-duration:${1.5+Math.random()*2}s;
+        animation-delay:${Math.random()*0.5}s;
+      `;
+      container.appendChild(p);
+      setTimeout(() => p.remove(), 3000);
+    }, Math.random() * 300);
+  }
+}
+
+//toast
+function showToast(icon, msg, sub) {
+  const toast = document.getElementById('achievementToast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastSub').textContent = sub;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+//helpers
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function catLabel(c) {
+  return {work:'💼 Work',personal:'💜 Personal',health:'🌿 Health',learning:'📚 Learning'}[c] || c;
+}
+
+function daysUntil(dateStr) {
+  const d = new Date(dateStr), now = new Date();
+  now.setHours(0,0,0,0); d.setHours(0,0,0,0);
+  return Math.ceil((d - now) / 86400000);
+}
+
+function formatDeadline(dateStr) {
+  const days = daysUntil(dateStr);
+  if (days < 0) return `${Math.abs(days)}d overdue`;
+  if (days === 0) return 'Today!';
+  if (days === 1) return 'Tomorrow';
+  return `${days}d left`;
+}
+
+function setView(view) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event?.currentTarget?.classList?.add('active');
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+//seed data
+if (state.tasks.length === 0) {
+  const now = new Date();
+  const tomorrow = new Date(now); tomorrow.setDate(now.getDate()+1);
+  const nextWeek = new Date(now); nextWeek.setDate(now.getDate()+7);
+  const fmt = d => d.toISOString().split('T')[0];
+
+  state.tasks = [
+    { id:'t1', title:'Design new product landing page', category:'work', priority:'high', deadline:fmt(tomorrow), xp:50, completed:false, createdAt:new Date().toISOString() },
+    { id:'t2', title:'Morning meditation & journaling', category:'health', priority:'medium', deadline:fmt(now), xp:25, completed:true, createdAt:new Date().toISOString() },
+    { id:'t3', title:'Complete React course module 4', category:'learning', priority:'medium', deadline:fmt(nextWeek), xp:50, completed:false, createdAt:new Date().toISOString() },
+    { id:'t4', title:'Call mom and catch up', category:'personal', priority:'low', deadline:'', xp:10, completed:false, createdAt:new Date().toISOString() },
+    { id:'t5', title:'Write weekly team status report', category:'work', priority:'high', deadline:fmt(tomorrow), xp:25, completed:false, createdAt:new Date().toISOString() },
+  ];
+  state.xp = 25; state.todayXP = 25; state.todayCompleted = 1;
+  state.weekCompleted = 1; state.totalCompleted = 1; state.streak = 3;
+  state.earnedBadges = ['first_quest','streak3'];
+  
+  const past = d => new Date(now.getTime() - d * 86400000).toDateString();
+  state.history = [
+    { date: past(6), xp: 40, completed: 2 },
+    { date: past(5), xp: 0, completed: 0 },
+    { date: past(4), xp: 60, completed: 3 },
+    { date: past(3), xp: 85, completed: 4 },
+    { date: past(2), xp: 20, completed: 1 },
+    { date: past(1), xp: 110, completed: 5 }
+  ];
+  saveState();
+}
+
+init();
+</script>
+</body>
+</html>
